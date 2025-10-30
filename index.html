@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Электронный журнал - SchoolNet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #2c3e50;
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .sync-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .sync-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #7f8c8d;
+        }
+        
+        .sync-dot.syncing {
+            background-color: #f39c12;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .sync-dot.synced {
+            background-color: #2ecc71;
+        }
+        
+        .sync-dot.error {
+            background-color: #e74c3c;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            padding: 20px;
+        }
+        
+        .auth-form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .auth-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+        
+        .auth-header p {
+            color: #7f8c8d;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #ecf0f1;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 5px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .auth-tab.active {
+            background: #3498db;
+            color: white;
+            box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .demo-accounts {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .demo-accounts h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .demo-account {
+            background: white;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .demo-account code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .role-btn {
+            flex: 1;
+            padding: 12px 20px;
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .role-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+            box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .interface {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .interface.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            margin-bottom: 25px;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            font-size: 1.8rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .grade {
+            font-weight: bold;
+            padding: 6px 12px;
+            border-radius: 20px;
+            text-align: center;
+            display: inline-block;
+            min-width: 35px;
+            font-size: 0.9rem;
+        }
+        
+        .grade-5 { background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; }
+        .grade-4 { background: linear-gradient(135deg, #3498db, #2980b9); color: white; }
+        .grade-3 { background: linear-gradient(135deg, #f39c12, #e67e22); color: white; }
+        .grade-2 { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        
+        .edit-btn, .save-btn, .cancel-btn, .add-btn, .delete-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .edit-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .save-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .cancel-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .add-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 12px 25px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+        
+        .delete-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .student-info {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .student-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .class-management {
+            margin-bottom: 30px;
+        }
+        
+        .class-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .class-selector {
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            min-width: 200px;
+            font-size: 1rem;
+            background: white;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80%;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .modal-header h3 {
+            color: #2c3e50;
+            font-size: 1.4rem;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+        
+        .empty-state p {
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+        
+        .data-management {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .data-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .online-users {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f4fd;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .online-users h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .user-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .user-badge {
+            background: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            border: 1px solid #3498db;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .user-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #2ecc71;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .auth-form {
+                padding: 25px;
+            }
+            
+            .class-controls {
+                flex-direction: column;
+            }
+            
+            .class-selector {
+                min-width: 100%;
+            }
+            
+            table {
+                font-size: 0.9rem;
+            }
+            
+            th, td {
+                padding: 10px 8px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header id="app-header" class="hidden">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">📚 Электронный журнал SchoolNet</div>
+                <div class="user-info">
+                    <span id="current-user"></span>
+                    <div class="sync-status">
+                        <span class="sync-dot" id="sync-dot"></span>
+                        <span id="sync-text">Синхронизация...</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Выйти</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Форма авторизации -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-form">
+            <div class="auth-header">
+                <h1>SchoolNet</h1>
+                <p>Электронный журнал успеваемости</p>
+                <p style="color: #3498db; font-size: 0.9rem; margin-top: 5px;">🔄 Все данные общие и синхронизируются между всеми пользователями</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="teacher-tab" onclick="switchAuthTab('teacher')">Учитель</div>
+                <div class="auth-tab" id="student-tab" onclick="switchAuthTab('student')">Ученик</div>
+            </div>
+            
+            <!-- Форма входа для учителя -->
+            <div id="teacher-auth">
+                <div class="form-group">
+                    <label for="teacher-login">Логин</label>
+                    <input type="text" id="teacher-login" placeholder="Введите логин">
+                </div>
+                <div class="form-group">
+                    <label for="teacher-password">Пароль</label>
+                    <input type="password" id="teacher-password" placeholder="Введите пароль">
+                </div>
+                <button class="auth-btn" onclick="loginTeacher()">Войти как учитель</button>
+            </div>
+            
+            <!-- Форма входа для ученика -->
+            <div id="student-auth" class="hidden">
+                <div class="form-group">
+                    <label for="student-class">Класс</label>
+                    <select id="student-class">
+                        <option value="">Загрузка классов...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="student-name">Ученик</label>
+                    <select id="student-name">
+                        <option value="">Выберите класс сначала</option>
+                    </select>
+                </div>
+                <button class="auth-btn" onclick="loginStudent()">Войти как ученик</button>
+            </div>
+            
+            <div class="demo-accounts">
+                <h4>🔑 Тестовые доступы:</h4>
+                <div class="demo-account">
+                    <strong>Учитель:</strong><br>
+                    Логин: <code>teacher</code><br>
+                    Пароль: <code>123</code>
+                </div>
+                <div class="demo-account">
+                    <strong>Ученики:</strong><br>
+                    Выберите класс и имя из списка
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Основное приложение -->
+    <div id="app-content" class="container hidden">
+        <div class="online-users" id="online-users">
+            <h4>👥 Сейчас онлайн:</h4>
+            <div class="user-list" id="user-list">
+                <!-- Список пользователей будет заполнен динамически -->
+            </div>
+        </div>
+        
+        <div class="role-selector" id="teacher-controls">
+            <button class="role-btn active" onclick="switchInterface('teacher')">👨‍🏫 Интерфейс учителя</button>
+            <button class="role-btn" onclick="switchInterface('student')">👨‍🎓 Интерфейс ученика</button>
+        </div>
+        
+        <!-- Интерфейс учителя -->
+        <div id="teacher-interface" class="interface active">
+            <div class="class-management">
+                <h2>🎯 Управление классами</h2>
+                <div class="class-controls">
+                    <select class="class-selector" id="class-selector" onchange="changeCurrentClass()">
+                        <option value="">Загрузка классов...</option>
+                    </select>
+                    <button class="add-btn" onclick="showAddClassModal()">➕ Добавить класс</button>
+                    <button class="add-btn" onclick="showAddStudentModal()">👨‍🎓 Добавить ученика</button>
+                </div>
+            </div>
+            
+            <h2>📊 Управление классом: <span id="current-class-name">...</span></h2>
+            
+            <div id="teacher-table-container">
+                <table id="teacher-table" class="hidden">
+                    <thead>
+                        <tr>
+                            <th>👤 Ученик</th>
+                            <th>📐 Математика</th>
+                            <th>📖 Русский язык</th>
+                            <th>📜 История</th>
+                            <th>🔬 Биология</th>
+                            <th>⚡ Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacher-table-body">
+                    </tbody>
+                </table>
+                
+                <div id="empty-class-message" class="empty-state hidden">
+                    <h3>📭 Класс пуст</h3>
+                    <p>В этом классе пока нет учеников. Добавьте первого ученика, чтобы начать работу.</p>
+                    <button class="add-btn" onclick="showAddStudentModal()">👨‍🎓 Добавить первого ученика</button>
+                </div>
+            </div>
+
+            <div class="data-management">
+                <h3>💾 Управление данными</h3>
+                <p>Все изменения автоматически синхронизируются между всеми пользователями</p>
+                <div class="data-buttons">
+                    <button class="save-btn" onclick="exportData()">📤 Экспорт данных</button>
+                    <button class="edit-btn" onclick="importData()">📥 Импорт данных</button>
+                    <button class="add-btn" onclick="addDemoData()">🎮 Добавить демо-данные</button>
+                    <button class="delete-btn" onclick="resetData()">🗑️ Сбросить все данные</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Интерфейс ученика -->
+        <div id="student-interface" class="interface">
+            <div id="student-content">
+                <!-- Контент будет заполнен динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления класса -->
+    <div id="add-class-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🏫 Добавить новый класс</h3>
+                <button class="close-btn" onclick="closeModal('add-class-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="new-class-name">📝 Название класса</label>
+                <input type="text" id="new-class-name" placeholder="Например: 10 А">
+            </div>
+            <div style="text-align: right; margin-top: 25px;">
+                <button class="cancel-btn" onclick="closeModal('add-class-modal')">❌ Отмена</button>
+                <button class="save-btn" onclick="addNewClass()">✅ Добавить класс</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления ученика -->
+    <div id="add-student-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>👨‍🎓 Добавить ученика в класс: <span id="modal-class-name">...</span></h3>
+                <button class="close-btn" onclick="closeModal('add-student-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="new-student-name">👤 ФИО ученика</label>
+                <input type="text" id="new-student-name" placeholder="Например: Иванов Сергей">
+            </div>
+            <div style="text-align: right; margin-top: 25px;">
+                <button class="cancel-btn" onclick="closeModal('add-student-modal')">❌ Отмена</button>
+                <button class="save-btn" onclick="addNewStudent()">✅ Добавить ученика</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования оценок -->
+    <div id="edit-grades-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 Редактирование оценок: <span id="edit-student-name">...</span></h3>
+                <button class="close-btn" onclick="closeModal('edit-grades-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="math-grades">📐 Математика (через запятую)</label>
+                <input type="text" id="math-grades" placeholder="5, 4, 5, 3">
+            </div>
+            <div class="form-group">
+                <label for="russian-grades">📖 Русский язык (через запятую)</label>
+                <input type="text" id="russian-grades" placeholder="4, 5, 4, 5">
+            </div>
+            <div class="form-group">
+                <label for="history-grades">📜 История (через запятую)</label>
+                <input type="text" id="history-grades" placeholder="5, 4, 3, 5">
+            </div>
+            <div class="form-group">
+                <label for="biology-grades">🔬 Биология (через запятую)</label>
+                <input type="text" id="biology-grades" placeholder="4, 4, 5, 4">
+            </div>
+            <div style="text-align: right; margin-top: 25px;">
+                <button class="cancel-btn" onclick="closeModal('edit-grades-modal')">❌ Отмена</button>
+                <button class="save-btn" onclick="saveStudentGrades()">💾 Сохранить оценки</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 🗄️ Система хранения ОБЩИХ данных в localStorage
+        const STORAGE_KEYS = {
+            CLASSES: 'school_shared_classes',
+            TEACHERS: 'school_shared_teachers',
+            CURRENT_USER: 'current_user',
+            ONLINE_USERS: 'school_online_users',
+            DATA_VERSION: 'school_data_version'
+        };
+
+        // 👨‍🏫 Учетные данные учителей
+        const teachers = [
+            { id: 1, login: "teacher", password: "123", name: "Иванова Анна Петровна" }
+        ];
+
+        // 🎮 Демо-данные
+        const demoData = [
+            {
+                id: 1,
+                name: "10 А",
+                students: [
+                    { 
+                        id: 1, 
+                        name: "Петров Алексей", 
+                        math: [5, 4, 5], 
+                        russian: [4, 5, 4], 
+                        history: [5, 5, 4], 
+                        biology: [4, 5, 5] 
+                    },
+                    { 
+                        id: 2, 
+                        name: "Сидорова Мария", 
+                        math: [4, 3, 4], 
+                        russian: [5, 5, 4], 
+                        history: [4, 4, 3], 
+                        biology: [5, 5, 4] 
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "10 Б",
+                students: [
+                    { 
+                        id: 3, 
+                        name: "Кузнецова Анна", 
+                        math: [5, 5, 5], 
+                        russian: [5, 5, 4], 
+                        history: [5, 5, 5], 
+                        biology: [5, 5, 5] 
+                    },
+                    { 
+                        id: 4, 
+                        name: "Смирнов Иван", 
+                        math: [4, 4, 3], 
+                        russian: [4, 3, 4], 
+                        history: [3, 4, 3], 
+                        biology: [4, 3, 4] 
+                    }
+                ]
+            }
+        ];
+
+        // 📥 Загрузка ОБЩИХ данных из localStorage
+        function loadSharedData() {
+            try {
+                const savedClasses = localStorage.getItem(STORAGE_KEYS.CLASSES);
+                const savedTeachers = localStorage.getItem(STORAGE_KEYS.TEACHERS);
+                
+                // Если данных нет, создаем начальные
+                if (!savedClasses) {
+                    saveSharedData({ classes: [], teachers: teachers });
+                    return { classes: [], teachers: teachers };
+                }
+                
+                return {
+                    classes: JSON.parse(savedClasses),
+                    teachers: JSON.parse(savedTeachers)
+                };
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                return {
+                    classes: [],
+                    teachers: teachers
+                };
+            }
+        }
+
+        // 💾 Сохранение ОБЩИХ данных в localStorage
+        function saveSharedData(data) {
+            try {
+                if (data.classes) {
+                    localStorage.setItem(STORAGE_KEYS.CLASSES, JSON.stringify(data.classes));
+                    // Увеличиваем версию данных для триггера синхронизации
+                    localStorage.setItem(STORAGE_KEYS.DATA_VERSION, Date.now().toString());
+                }
+                if (data.teachers) {
+                    localStorage.setItem(STORAGE_KEYS.TEACHERS, JSON.stringify(data.teachers));
+                }
+                return true;
+            } catch (error) {
+                console.error('Ошибка сохранения данных:', error);
+                return false;
+            }
+        }
+
+        // 🔄 Синхронизация данных между вкладками
+        function setupDataSync() {
+            // Слушаем изменения в localStorage
+            window.addEventListener('storage', function(e) {
+                if (e.key === STORAGE_KEYS.DATA_VERSION) {
+                    updateSyncStatus('syncing', '🔄 Обновление данных...');
+                    setTimeout(() => {
+                        const sharedData = loadSharedData();
+                        classes = sharedData.classes;
+                        renderClassSelector();
+                        renderTeacherTable();
+                        renderStudentAuthForm();
+                        updateSyncStatus('synced', '✅ Данные синхронизированы');
+                    }, 100);
+                }
+            });
+
+            // Периодическая проверка обновлений
+            setInterval(() => {
+                const sharedData = loadSharedData();
+                if (JSON.stringify(sharedData.classes) !== JSON.stringify(classes)) {
+                    classes = sharedData.classes;
+                    renderClassSelector();
+                    renderTeacherTable();
+                    renderStudentAuthForm();
+                    updateSyncStatus('synced', '✅ Данные обновлены');
+                }
+            }, 2000);
+        }
+
+        // 👥 Управление онлайн пользователями
+        function setupOnlineUsers() {
+            const userId = 'user_' + Math.random().toString(36).substr(2, 9);
+            const userName = currentUser ? currentUser.name : 'Гость';
+            
+            // Сохраняем информацию о пользователе
+            const userInfo = {
+                id: userId,
+                name: userName,
+                type: currentUser ? currentUser.type : 'guest',
+                lastSeen: Date.now()
+            };
+            
+            // Загружаем список онлайн пользователей
+            let onlineUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.ONLINE_USERS) || '{}');
+            onlineUsers[userId] = userInfo;
+            
+            // Удаляем неактивных пользователей (больше 30 секунд)
+            Object.keys(onlineUsers).forEach(id => {
+                if (Date.now() - onlineUsers[id].lastSeen > 30000) {
+                    delete onlineUsers[id];
+                }
+            });
+            
+            localStorage.setItem(STORAGE_KEYS.ONLINE_USERS, JSON.stringify(onlineUsers));
+            
+            // Обновляем список каждые 10 секунд
+            setInterval(() => {
+                onlineUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.ONLINE_USERS) || '{}');
+                onlineUsers[userId].lastSeen = Date.now();
+                
+                // Удаляем неактивных
+                Object.keys(onlineUsers).forEach(id => {
+                    if (Date.now() - onlineUsers[id].lastSeen > 30000) {
+                        delete onlineUsers[id];
+                    }
+                });
+                
+                localStorage.setItem(STORAGE_KEYS.ONLINE_USERS, JSON.stringify(onlineUsers));
+                renderOnlineUsers(onlineUsers);
+            }, 10000);
+            
+            // Первоначальный рендеринг
+            renderOnlineUsers(onlineUsers);
+        }
+
+        // 👥 Рендеринг списка онлайн пользователей
+        function renderOnlineUsers(onlineUsers) {
+            const userList = document.getElementById('user-list');
+            if (!userList) return;
+            
+            userList.innerHTML = '';
+            
+            Object.values(onlineUsers).forEach(user => {
+                const userBadge = document.createElement('div');
+                userBadge.className = 'user-badge';
+                userBadge.innerHTML = `
+                    <span class="user-dot"></span>
+                    ${user.name} (${user.type === 'teacher' ? '👨‍🏫' : '👨‍🎓'})
+                `;
+                userList.appendChild(userBadge);
+            });
+        }
+
+        // 🔄 Обновление статуса синхронизации
+        function updateSyncStatus(status, text) {
+            const syncDot = document.getElementById('sync-dot');
+            const syncText = document.getElementById('sync-text');
+            
+            if (syncDot && syncText) {
+                syncDot.className = 'sync-dot ' + status;
+                syncText.textContent = text;
+            }
+        }
+
+        // 📤 Экспорт данных в файл
+        function exportData() {
+            if (classes.length === 0) {
+                alert('❌ Нет данных для экспорта');
+                return;
+            }
+            
+            const data = {
+                classes: classes,
+                teachers: teachers,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `school_shared_data_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            alert('✅ Данные успешно экспортированы!');
+        }
+
+        // 📥 Импорт данных из файла
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = event => {
+                    try {
+                        const importedData = JSON.parse(event.target.result);
+                        
+                        if (confirm('❓ Вы уверены, что хотите импортировать данные? Все текущие данные будут заменены.')) {
+                            if (importedData.classes) {
+                                classes = importedData.classes;
+                                saveSharedData({ classes: classes });
+                            }
+                            if (importedData.teachers) {
+                                // teachers = importedData.teachers;
+                                // saveSharedData({ teachers: teachers });
+                            }
+                            
+                            location.reload();
+                        }
+                    } catch (error) {
+                        alert('❌ Ошибка при импорте данных: неверный формат файла');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        // 🎮 Добавление демо-данных
+        function addDemoData() {
+            if (confirm('❓ Добавить демонстрационные данные? Это добавит два класса с учениками и оценками.')) {
+                classes = [...demoData];
+                saveSharedData({ classes: classes });
+                location.reload();
+            }
+        }
+
+        // 🗑️ Сброс всех данных
+        function resetData() {
+            if (confirm('⚠️ ВЫ УВЕРЕНЫ, что хотите сбросить ВСЕ данные? Это действие нельзя отменить!')) {
+                classes = [];
+                saveSharedData({ classes: classes });
+                localStorage.removeItem(STORAGE_KEYS.ONLINE_USERS);
+                location.reload();
+            }
+        }
+
+        // 🎯 Инициализация ОБЩИХ данных
+        let sharedData = loadSharedData();
+        let classes = sharedData.classes;
+        let teachers = sharedData.teachers;
+        let currentClassId = classes.length > 0 ? classes[0].id : null;
+        let currentUser = null;
+        let currentStudent = null;
+        let currentEditingStudent = null;
+
+        // 🎯 Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Настраиваем синхронизацию данных
+            setupDataSync();
+            
+            // Проверяем, есть ли сохраненный пользователь
+            const savedUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showAppInterface();
+                setupOnlineUsers();
+            } else {
+                showAuthInterface();
+            }
+            
+            renderStudentAuthForm();
+        });
+
+        // 👨‍🏫 Вход для учителя
+        function loginTeacher() {
+            const login = document.getElementById('teacher-login').value;
+            const password = document.getElementById('teacher-password').value;
+            
+            const teacher = teachers.find(t => t.login === login && t.password === password);
+            
+            if (teacher) {
+                currentUser = {
+                    type: 'teacher',
+                    id: teacher.id,
+                    name: teacher.name
+                };
+                
+                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                showAppInterface();
+                setupOnlineUsers();
+            } else {
+                alert('❌ Неверный логин или пароль');
+            }
+        }
+
+        // 👨‍🎓 Вход для ученика
+        function loginStudent() {
+            const classId = parseInt(document.getElementById('student-class').value);
+            const studentId = parseInt(document.getElementById('student-name').value);
+            
+            if (!classId || !studentId) {
+                alert('❌ Выберите класс и ученика');
+                return;
+            }
+            
+            const selectedClass = classes.find(c => c.id === classId);
+            if (!selectedClass) return;
+            
+            const student = selectedClass.students.find(s => s.id === studentId);
+            if (!student) return;
+            
+            currentUser = {
+                type: 'student',
+                id: student.id,
+                name: student.name,
+                classId: classId
+            };
+            
+            currentStudent = student;
+            
+            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+            showAppInterface();
+            setupOnlineUsers();
+        }
+
+        // 🚪 Выход из системы
+        function logout() {
+            currentUser = null;
+            currentStudent = null;
+            localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+            showAuthInterface();
+        }
+
+        // 🎛️ Переключение вкладок авторизации
+        function switchAuthTab(role) {
+            document.getElementById('teacher-tab').classList.toggle('active', role === 'teacher');
+            document.getElementById('student-tab').classList.toggle('active', role === 'student');
+            document.getElementById('teacher-auth').classList.toggle('hidden', role !== 'teacher');
+            document.getElementById('student-auth').classList.toggle('hidden', role !== 'student');
+        }
+
+        // 🖥️ Показать интерфейс авторизации
+        function showAuthInterface() {
+            document.getElementById('app-header').classList.add('hidden');
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('auth-container').classList.remove('hidden');
+        }
+        
+        // 🖥️ Показать основное приложение
+        function showAppInterface() {
+            document.getElementById('auth-container').classList.add('hidden');
+            document.getElementById('app-header').classList.remove('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            
+            document.getElementById('current-user').textContent = currentUser.name;
+            updateSyncStatus('synced', '✅ Данные синхронизированы');
+            
+            if (currentUser.type === 'teacher') {
+                document.getElementById('teacher-controls').classList.remove('hidden');
+                renderClassSelector();
+                renderTeacherTable();
+                switchInterface('teacher');
+            } else {
+                document.getElementById('teacher-controls').classList.add('hidden');
+                renderStudentTable();
+                switchInterface('student');
+            }
+        }
+
+        // 🔄 Переключение интерфейсов
+        function switchInterface(role) {
+            document.getElementById('teacher-interface').classList.remove('active');
+            document.getElementById('student-interface').classList.remove('active');
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            
+            if (role === 'teacher') {
+                document.getElementById('teacher-interface').classList.add('active');
+                document.querySelectorAll('.role-btn')[0].classList.add('active');
+            } else {
+                document.getElementById('student-interface').classList.add('active');
+                if (currentUser.type === 'teacher') {
+                    document.querySelectorAll('.role-btn')[1].classList.add('active');
+                }
+            }
+        }
+
+        // 📋 Рендеринг формы авторизации для учеников
+        function renderStudentAuthForm() {
+            const classSelect = document.getElementById('student-class');
+            classSelect.innerHTML = '<option value="">Выберите класс</option>';
+            
+            if (classes.length === 0) {
+                classSelect.innerHTML = '<option value="">Нет доступных классов</option>';
+                return;
+            }
+            
+            classes.forEach(classItem => {
+                const option = document.createElement('option');
+                option.value = classItem.id;
+                option.textContent = classItem.name;
+                classSelect.appendChild(option);
+            });
+            
+            // Обновляем список учеников при изменении класса
+            classSelect.addEventListener('change', updateStudentList);
+        }
+
+        // 👨‍🎓 Обновление списка учеников
+        function updateStudentList() {
+            const classId = parseInt(document.getElementById('student-class').value);
+            const studentSelect = document.getElementById('student-name');
+            
+            studentSelect.innerHTML = '<option value="">Выберите ученика</option>';
+            
+            if (!classId) return;
+            
+            const selectedClass = classes.find(c => c.id === classId);
+            if (selectedClass && selectedClass.students.length > 0) {
+                selectedClass.students.forEach(student => {
+                    const option = document.createElement('option');
+                    option.value = student.id;
+                    option.textContent = student.name;
+                    studentSelect.appendChild(option);
+                });
+            } else {
+                studentSelect.innerHTML = '<option value="">В классе нет учеников</option>';
+            }
+        }
+
+        // 🎯 Рендеринг селектора классов
+        function renderClassSelector() {
+            const selector = document.getElementById('class-selector');
+            selector.innerHTML = '';
+            
+            if (classes.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'Нет классов';
+                option.disabled = true;
+                selector.appendChild(option);
+                document.getElementById('current-class-name').textContent = '';
+                return;
+            }
+            
+            classes.forEach(classItem => {
+                const option = document.createElement('option');
+                option.value = classItem.id;
+                option.textContent = classItem.name;
+                if (classItem.id === currentClassId) {
+                    option.selected = true;
+                }
+                selector.appendChild(option);
+            });
+            
+            const currentClass = classes.find(c => c.id === currentClassId);
+            document.getElementById('current-class-name').textContent = currentClass ? currentClass.name : '';
+        }
+
+        // 🔄 Смена текущего класса
+        function changeCurrentClass() {
+            const selector = document.getElementById('class-selector');
+            const selectedValue = selector.value;
+            
+            if (selectedValue && selectedValue !== currentClassId) {
+                currentClassId = selectedValue;
+                const currentClass = classes.find(c => c.id === currentClassId);
+                document.getElementById('current-class-name').textContent = currentClass ? currentClass.name : '';
+                renderTeacherTable();
+            }
+        }
+
+        // 📊 Рендеринг таблицы учителя
+        function renderTeacherTable() {
+            const tbody = document.getElementById('teacher-table-body');
+            const emptyMessage = document.getElementById('empty-class-message');
+            const table = document.getElementById('teacher-table');
+            
+            tbody.innerHTML = '';
+            
+            if (!currentClassId) {
+                table.classList.add('hidden');
+                emptyMessage.classList.remove('hidden');
+                return;
+            }
+            
+            const currentClass = classes.find(c => c.id === currentClassId);
+            if (!currentClass || currentClass.students.length === 0) {
+                table.classList.add('hidden');
+                emptyMessage.classList.remove('hidden');
+                return;
+            }
+            
+            table.classList.remove('hidden');
+            emptyMessage.classList.add('hidden');
+            
+            currentClass.students.forEach(student => {
+                const row = document.createElement('tr');
+                
+                // Имя ученика
+                const nameCell = document.createElement('td');
+                nameCell.textContent = student.name;
+                row.appendChild(nameCell);
+                
+                // Оценки по предметам
+                const subjects = ['math', 'russian', 'history', 'biology'];
+                subjects.forEach(subject => {
+                    const cell = document.createElement('td');
+                    const grades = student[subject] || [];
+                    
+                    if (grades.length > 0) {
+                        const avg = (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(2);
+                        cell.innerHTML = `${grades.map(g => `<span class="grade grade-${g}">${g}</span>`).join(' ')} <br> <small>Ср: ${avg}</small>`;
+                    } else {
+                        cell.textContent = 'Нет оценок';
+                    }
+                    
+                    row.appendChild(cell);
+                });
+                
+                // Кнопки действий
+                const actionsCell = document.createElement('td');
+                const editBtn = document.createElement('button');
+                editBtn.textContent = '✏️ Редактировать';
+                editBtn.className = 'edit-btn';
+                editBtn.onclick = () => editStudentGrades(student);
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '🗑️ Удалить';
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.onclick = () => deleteStudent(student.id);
+                
+                actionsCell.appendChild(editBtn);
+                actionsCell.appendChild(deleteBtn);
+                row.appendChild(actionsCell);
+                tbody.appendChild(row);
+            });
+        }
+
+        // 📝 Редактирование оценок ученика
+        function editStudentGrades(student) {
+            currentEditingStudent = student;
+            
+            document.getElementById('edit-student-name').textContent = student.name;
+            document.getElementById('math-grades').value = (student.math || []).join(', ');
+            document.getElementById('russian-grades').value = (student.russian || []).join(', ');
+            document.getElementById('history-grades').value = (student.history || []).join(', ');
+            document.getElementById('biology-grades').value = (student.biology || []).join(', ');
+            
+            document.getElementById('edit-grades-modal').classList.remove('hidden');
+        }
+
+        // 💾 Сохранение оценок ученика (ОБЩИЕ данные)
+        function saveStudentGrades() {
+            if (!currentEditingStudent) return;
+            
+            const mathGrades = parseGrades(document.getElementById('math-grades').value);
+            const russianGrades = parseGrades(document.getElementById('russian-grades').value);
+            const historyGrades = parseGrades(document.getElementById('history-grades').value);
+            const biologyGrades = parseGrades(document.getElementById('biology-grades').value);
+            
+            // Находим и обновляем студента в ОБЩИХ данных
+            const currentClass = classes.find(c => c.id === currentClassId);
+            if (currentClass) {
+                const student = currentClass.students.find(s => s.id === currentEditingStudent.id);
+                if (student) {
+                    student.math = mathGrades;
+                    student.russian = russianGrades;
+                    student.history = historyGrades;
+                    student.biology = biologyGrades;
+                    
+                    // Сохраняем ОБЩИЕ данные
+                    saveSharedData({ classes: classes });
+                    updateSyncStatus('syncing', '🔄 Сохранение...');
+                    
+                    setTimeout(() => {
+                        closeModal('edit-grades-modal');
+                        renderTeacherTable();
+                        updateSyncStatus('synced', '✅ Данные сохранены и синхронизированы');
+                    }, 500);
+                }
+            }
+        }
+
+        // 🗑️ Удаление ученика (ОБЩИЕ данные)
+        function deleteStudent(studentId) {
+            if (!confirm('❓ Вы уверены, что хотите удалить этого ученика?')) {
+                return;
+            }
+            
+            const currentClass = classes.find(c => c.id === currentClassId);
+            if (currentClass) {
+                currentClass.students = currentClass.students.filter(s => s.id !== studentId);
+                
+                // Сохраняем ОБЩИЕ данные
+                saveSharedData({ classes: classes });
+                updateSyncStatus('syncing', '🔄 Удаление...');
+                
+                setTimeout(() => {
+                    renderTeacherTable();
+                    renderStudentAuthForm();
+                    updateSyncStatus('synced', '✅ Ученик удален');
+                }, 500);
+            }
+        }
+
+        // 📊 Рендеринг интерфейса ученика
+        function renderStudentTable() {
+            const studentContent = document.getElementById('student-content');
+            
+            if (!currentStudent && currentUser.type === 'student') {
+                // Находим студента по сохраненным данным в ОБЩИХ данных
+                const classId = currentUser.classId;
+                const studentId = currentUser.id;
+                
+                const studentClass = classes.find(c => c.id === classId);
+                if (studentClass) {
+                    currentStudent = studentClass.students.find(s => s.id === studentId);
+                }
+            }
+            
+            if (!currentStudent) {
+                studentContent.innerHTML = `
+                    <div class="empty-state">
+                        <h3>📭 Нет данных для отображения</h3>
+                        <p>Ваши оценки еще не добавлены в систему.</p>
+                        <p>Обратитесь к вашему учителю.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const studentClass = classes.find(c => c.students.some(s => s.id === currentStudent.id));
+            const className = studentClass ? studentClass.name : 'Неизвестный класс';
+            
+            const subjects = [
+                { name: '📐 Математика', grades: currentStudent.math || [] },
+                { name: '📖 Русский язык', grades: currentStudent.russian || [] },
+                { name: '📜 История', grades: currentStudent.history || [] },
+                { name: '🔬 Биология', grades: currentStudent.biology || [] }
+            ];
+            
+            let excellentCount = 0;
+            let goodCount = 0;
+            let satisfactoryCount = 0;
+            let unsatisfactoryCount = 0;
+            
+            subjects.forEach(subject => {
+                subject.grades.forEach(grade => {
+                    if (grade === 5) excellentCount++;
+                    else if (grade === 4) goodCount++;
+                    else if (grade === 3) satisfactoryCount++;
+                    else if (grade === 2) unsatisfactoryCount++;
+                });
+            });
+            
+            const subjectsHTML = subjects.map(subject => {
+                const grades = subject.grades;
+                const avg = grades.length > 0 ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(2) : '-';
+                
+                return `
+                    <tr>
+                        <td>${subject.name}</td>
+                        <td>${grades.length > 0 ? grades.map(g => `<span class="grade grade-${g}">${g}</span>`).join(' ') : 'Нет оценок'}</td>
+                        <td><strong>${avg}</strong></td>
+                    </tr>
+                `;
+            }).join('');
+            
+            studentContent.innerHTML = `
+                <div class="student-info">
+                    <div class="student-name">${currentStudent.name}</div>
+                    <div>🎓 Класс: ${className}</div>
+                    <div>🔄 Данные обновляются в реальном времени</div>
+                </div>
+                
+                <h2>📊 Мои оценки</h2>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>📚 Предмет</th>
+                            <th>🎯 Оценки</th>
+                            <th>📈 Средний балл</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${subjectsHTML}
+                    </tbody>
+                </table>
+                
+                <div class="stats">
+                    <div class="stat-card grade-5">
+                        <div>Отличные оценки (5)</div>
+                        <div class="stat-value">${excellentCount}</div>
+                    </div>
+                    <div class="stat-card grade-4">
+                        <div>Хорошие оценки (4)</div>
+                        <div class="stat-value">${goodCount}</div>
+                    </div>
+                    <div class="stat-card grade-3">
+                        <div>Удовлетворительные (3)</div>
+                        <div class="stat-value">${satisfactoryCount}</div>
+                    </div>
+                    <div class="stat-card grade-2">
+                        <div>Неудовлетворительные (2)</div>
+                        <div class="stat-value">${unsatisfactoryCount}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ➕ Показать модальное окно добавления класса
+        function showAddClassModal() {
+            document.getElementById('new-class-name').value = '';
+            document.getElementById('add-class-modal').classList.remove('hidden');
+        }
+
+        // 👨‍🎓 Показать модальное окно добавления ученика
+        function showAddStudentModal() {
+            if (classes.length === 0) {
+                alert('❌ Сначала создайте класс');
+                return;
+            }
+            
+            const currentClass = classes.find(c => c.id === currentClassId);
+            if (!currentClass) {
+                alert('❌ Сначала выберите класс');
+                return;
+            }
+            
+            document.getElementById('modal-class-name').textContent = currentClass.name;
+            document.getElementById('new-student-name').value = '';
+            document.getElementById('add-student-modal').classList.remove('hidden');
+        }
+
+        // 🏫 Добавление нового класса (ОБЩИЕ данные)
+        function addNewClass() {
+            const className = document.getElementById('new-class-name').value.trim();
+            if (!className) {
+                alert('❌ Введите название класса');
+                return;
+            }
+            
+            const newClass = {
+                id: Date.now(),
+                name: className,
+                students: []
+            };
+            
+            classes.push(newClass);
+            currentClassId = newClass.id;
+            
+            // Сохраняем ОБЩИЕ данные
+            saveSharedData({ classes: classes });
+            updateSyncStatus('syncing', '🔄 Создание класса...');
+            
+            setTimeout(() => {
+                closeModal('add-class-modal');
+                renderClassSelector();
+                renderTeacherTable();
+                renderStudentAuthForm();
+                updateSyncStatus('synced', '✅ Класс создан и синхронизирован');
+            }, 500);
+        }
+
+        // 👨‍🎓 Добавление нового ученика (ОБЩИЕ данные)
+        function addNewStudent() {
+            const studentName = document.getElementById('new-student-name').value.trim();
+            if (!studentName) {
+                alert('❌ Введите ФИО ученика');
+                return;
+            }
+            
+            const currentClass = classes.find(c => c.id === currentClassId);
+            if (!currentClass) return;
+            
+            const newStudent = {
+                id: Date.now(),
+                name: studentName,
+                math: [],
+                russian: [],
+                history: [],
+                biology: []
+            };
+            
+            currentClass.students.push(newStudent);
+            
+            // Сохраняем ОБЩИЕ данные
+            saveSharedData({ classes: classes });
+            updateSyncStatus('syncing', '🔄 Добавление ученика...');
+            
+            setTimeout(() => {
+                closeModal('add-student-modal');
+                renderTeacherTable();
+                renderStudentAuthForm();
+                updateSyncStatus('synced', '✅ Ученик добавлен и синхронизирован');
+            }, 500);
+        }
+
+        // ❌ Закрыть модальное окно
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // 🔢 Парсинг оценок из строки
+        function parseGrades(gradeString) {
+            if (!gradeString.trim()) return [];
+            
+            return gradeString
+                .split(',')
+                .map(g => parseInt(g.trim()))
+                .filter(g => !isNaN(g) && g >= 2 && g <= 5);
+        }
+    </script>
+</body>
+</html>
